@@ -30,7 +30,7 @@ jobs:
           tap="$(brew --repository)/Library/Taps/code4161/homebrew-tap"
           mkdir -p "$(dirname "$tap")"
           cp -R "$GITHUB_WORKSPACE" "$tap"
-          brew trust code4161/tap || true
+          # The documented command: the full name also trusts the formula.
           brew install code4161/tap/memgit
 
       - name: Run it
