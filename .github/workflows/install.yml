@@ -1,0 +1,39 @@
+name: install
+
+# Installs memgit the way a user does and runs it. The formula shipped without its
+# dependencies until 0.24.1: every install succeeded and every command failed.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install from this commit
+        run: |
+          if ! command -v brew >/dev/null; then
+            echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+            export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
+          fi
+          tap="$(brew --repository)/Library/Taps/code4161/homebrew-tap"
+          mkdir -p "$(dirname "$tap")"
+          cp -R "$GITHUB_WORKSPACE" "$tap"
+          brew trust code4161/tap || true
+          brew install code4161/tap/memgit
+
+      - name: Run it
+        run: |
+          brew test code4161/tap/memgit
+          brew style code4161/tap/memgit
